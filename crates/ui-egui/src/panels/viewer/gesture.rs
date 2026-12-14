@@ -198,6 +198,9 @@ pub(super) fn vertex_grab_radius(pos: Pos2, handles: impl IntoIterator<Item = Po
 /// Shown when a Roto Brush tool is used in the Composition panel (#753).
 pub(super) const ROTO_HINT: &str = "The Roto Brush works in the Layer panel. Double-click the layer to open it.";
 
+/// Shown when a paint tool (Brush, Clone Stamp, Eraser) is used in the Composition panel.
+pub(super) const PAINT_HINT: &str = "Paint tools work in the Layer panel. Double-click the layer to open it.";
+
 /// Region of interest handles on screen: corners (0–3, clockwise from top-left) then edge
 /// midpoints (4 top, 5 right, 6 bottom, 7 left).
 pub(super) fn roi_handles(r: Rect) -> [Pos2; 8] {

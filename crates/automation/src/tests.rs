@@ -106,7 +106,7 @@ fn initialize_and_list_tools() {
     let mut s = server();
     let r = rpc(&mut s, 1, "initialize", json!({"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}));
     assert_eq!(r["protocolVersion"], "2025-03-26");
-    assert_eq!(r["serverInfo"]["name"], "effectcraft");
+    assert_eq!(r["serverInfo"]["name"], "pulseroom");
     assert!(r["capabilities"]["tools"].is_object());
     // Unknown revision: we answer with our latest.
     let r = rpc(&mut s, 2, "initialize", json!({"protocolVersion": "1999-01-01"}));
@@ -2081,7 +2081,7 @@ fn stdio_batch_transcript() {
     let replies: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(replies.len(), 4, "{replies:?}");
     assert_eq!(replies[0]["id"], 1);
-    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "effectcraft");
+    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "pulseroom");
     assert_eq!(replies[1]["id"], Value::Null);
     assert_eq!(replies[1]["error"]["code"], -32600);
     assert_eq!(replies[2], json!([{"jsonrpc": "2.0", "id": 2, "result": {}}]));

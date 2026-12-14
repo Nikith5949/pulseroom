@@ -2060,7 +2060,7 @@ impl<'g> Enc<'g> {
             .get_or_insert_with(|| {
                 // Register only after creation succeeds: a driver panic must not leave an
                 // open pool id without an encoder that can close it.
-                let enc = g.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("effectcraft") });
+                let enc = g.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("pulseroom") });
                 let id = g.pool.lock().map(|mut p| p.open()).unwrap_or(0);
                 (enc, id)
             })

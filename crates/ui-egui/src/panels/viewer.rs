@@ -1539,6 +1539,11 @@ fn phase_dragstart(app: &mut EffectcraftApp, ui: &mut egui::Ui, ectx: &EvalCtx, 
                 app.ui.status = crate::i18n::tr(ROTO_HINT).to_string();
                 None
             }
+            // So do the paint tools, as in After Effects: say so too.
+            Tool::Brush | Tool::Clone | Tool::Eraser => {
+                app.ui.status = crate::i18n::tr(PAINT_HINT).to_string();
+                None
+            }
             _ => None,
         };
         if let Some(g) = g {
@@ -2108,6 +2113,12 @@ fn phase_clicked(app: &mut EffectcraftApp, ectx: &EvalCtx, resp: &egui::Response
                 }
                 app.ui.status = crate::i18n::tr(ROTO_HINT).to_string();
             }
+            Tool::Brush | Tool::Clone | Tool::Eraser => {
+                if click_pick(app, ectx, cpt, mods.shift).is_none() {
+                    let _ = app.session.execute("edit.deselectAll", json!({}));
+                }
+                app.ui.status = crate::i18n::tr(PAINT_HINT).to_string();
+            }
             _ => {
                 let on_path = ov::segment_at(&paths, &map, pos, 6.0).is_some();
                 if app.ui.tool == Tool::Selection && !mods.shift && !on_path && shapes::pick_shape_group(app, ectx, cpt) {
@@ -2312,7 +2323,7 @@ use geometry::{
 #[cfg(test)]
 use geometry::{box_corners, project_clipped, project_segment};
 pub(crate) use geometry::{from_effect_space, fx2c, l2c, layer_outline, layer_quad, path_vertex_delta};
-use gesture::{Gesture, HANDLE, ROTO_HINT, pen_id, roi_drag, roi_handles, vertex_grab_radius};
+use gesture::{Gesture, HANDLE, PAINT_HINT, ROTO_HINT, pen_id, roi_drag, roi_handles, vertex_grab_radius};
 pub(crate) use shapes::{click_pick, layer_at, layer_at_including_locked, layer_hit, layers_at, pick, selectable_layers};
 use shapes::{create_shape, draw_shape_ghost, shape_drag};
 use tools::{add_motion_key, axis_arrows, axis_at, drag_axes, draw_rigs, pen_cursor, pen_cursor_icon, pen_press, select_motion_key};

@@ -1,6 +1,6 @@
 //! Nightly-v1 bootstrap powered by `craft-nightly`. Selected before logging, updates, fonts or
 //! saved state. Stable launches retain their original arguments and directory policy; direct
-//! nightly launches self-isolate into `craft_nightly::canonical_profile_root("effectcraft")`.
+//! nightly launches self-isolate into `craft_nightly::canonical_profile_root("pulseroom")`.
 
 use std::ffi::OsString;
 use std::path::Path;

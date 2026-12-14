@@ -1,7 +1,7 @@
-//! The `--control` channel's per-launch token (#2122). While `effectcraft --control PORT` runs, it
+//! The `--control` channel's per-launch token (#2122). While `pulseroom --control PORT` runs, it
 //! keeps a random token in `control/PORT.token` in its settings folder, readable only by the user
 //! who started it, and every connection must prove it holds that token before anything runs
-//! (`docs/control-protocol.md#authentication`). `effectcraft-cli --bridge PORT` reads the file
+//! (`docs/control-protocol.md#authentication`). `pulseroom-cli --bridge PORT` reads the file
 //! again on every connection. The files and their permissions are the shared
 //! `craft_control::auth` ones that FigCraft's control channel uses; the handshake is the one the
 //! agents channel uses (`craft_automation::security::ServerHandshake`).
@@ -11,13 +11,13 @@ use std::path::PathBuf;
 
 use craft_control::auth::App;
 
-/// The port the docs use for `effectcraft --control`.
+/// The port the docs use for `pulseroom --control`.
 pub const DEFAULT_PORT: u16 = 9877;
 
 /// The token folder of a settings folder that isn't the platform's own ([`app`]).
 static MOVED_FOLDER: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
 
-/// EffectCraft's control-channel files: `<settings folder>/control/<port>.token`, moved by
+/// Pulseroom's control-channel files: `<settings folder>/control/<port>.token`, moved by
 /// `EFFECTCRAFT_CONTROL_DIR`; `EFFECTCRAFT_CONTROL_TOKEN` sets the token itself, for both the app
 /// and its clients (test harnesses, sandboxes whose settings folder the client can't see).
 /// `settings` is the settings folder (`effectcraft_host::config_dir`); `platform_folder`: it is the
@@ -29,7 +29,7 @@ pub fn app(settings: fn() -> Option<PathBuf>, platform_folder: bool) -> App {
     if !platform_folder {
         let _ = MOVED_FOLDER.set(settings().map(|dir| dir.join("control")));
     }
-    App { name: "EffectCraft", data_dir: settings, env, utc, default_port: DEFAULT_PORT }
+    App { name: "Pulseroom", data_dir: settings, env, utc, default_port: DEFAULT_PORT }
 }
 
 /// The token a launch on `port` serves with: `EFFECTCRAFT_CONTROL_TOKEN` when it is set, else a

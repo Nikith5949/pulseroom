@@ -1,6 +1,6 @@
 //! `window.effectcraft`: the desktop control channel (`docs/control-protocol.md`) as promises,
 //! for agents and browser tests. `web/index.html` wraps the exported [`request`] as
-//! `effectcraft.request(method, params)`, `effectcraft.execute(command, params)` and friends.
+//! `effectcraft.request(method, params)`, `pulseroom.execute(command, params)` and friends.
 
 use std::cell::RefCell;
 use std::sync::mpsc::{Receiver, Sender};
@@ -52,7 +52,7 @@ pub fn request(method: String, params: JsValue) -> js_sys::Promise {
         let (req, rx) = ControlRequest::new(method.clone(), params.clone());
         let sent = TX.with(|t| t.borrow().as_ref().is_some_and(|tx| tx.send(req).is_ok()));
         if !sent {
-            let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("EffectCraft is not running yet"));
+            let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("Pulseroom is not running yet"));
             return;
         }
         PENDING.with(|p| p.borrow_mut().push((rx, resolve, reject)));

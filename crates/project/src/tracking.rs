@@ -157,7 +157,7 @@ pub struct TrackerOptions {
     /// Confidence threshold, percent.
     pub threshold: f64,
     pub action: LowConfidence,
-    /// Follow each feature's rotation and scale while matching (EffectCraft extension), without
+    /// Follow each feature's rotation and scale while matching (Pulseroom extension), without
     /// adapting.
     pub track_shape: bool,
 }

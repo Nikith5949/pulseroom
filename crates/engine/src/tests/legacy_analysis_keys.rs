@@ -46,7 +46,7 @@ fn analyses_saved_by_0_22_survive_edits_that_keep_their_frames() {
         assert_ne!(key, &crate::analysis::frames_key::signature(&s.project, COMP, layer));
     }
 
-    // Adding to the render queue edits the project, as `effectcraft-cli render` does.
+    // Adding to the render queue edits the project, as `pulseroom-cli render` does.
     s.execute_checked("renderQueue.add", json!({"comp": COMP.0, "format": "png", "output": "frame.png"})).unwrap();
     assert_eq!(saved(&s), before);
     s.execute_checked("edit.undo", json!({})).unwrap();

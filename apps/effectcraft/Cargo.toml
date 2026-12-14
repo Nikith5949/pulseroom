@@ -1,10 +1,14 @@
 [package]
 name = "effectcraft"
-description = "EffectCraft desktop app"
+description = "Pulseroom desktop app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-default-run = "effectcraft"
+default-run = "pulseroom"
+
+[[bin]]
+name = "pulseroom"
+path = "src/main.rs"
 
 [lints]
 workspace = true

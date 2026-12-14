@@ -1,6 +1,6 @@
 //! Regression tests as data: every `tests/repros/*.jsonl` (repository root) is a replay script
 //! (`effectcraft_engine::replay`, docs/agents.md "Repro scripts") run against a fully wired
-//! headless session, like `effectcraft-cli replay`. A crash fix's regression test is a `.jsonl`
+//! headless session, like `pulseroom-cli replay`. A crash fix's regression test is a `.jsonl`
 //! dropped there: it must replay without a panic and meet its expectations.
 
 use std::path::{Path, PathBuf};

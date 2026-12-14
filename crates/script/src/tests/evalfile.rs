@@ -92,7 +92,7 @@ fn bridgetalk_identifies_effectcraft() {
     assert!(o.error.is_none(), "{:?}", o.error);
     let v = env!("CARGO_PKG_VERSION");
     let spec = format!("effectcraft-{v}");
-    assert_eq!(o.result, json!(["function", "effectcraft", v, spec, false, spec, "ISNOTINSTALLED", spec]));
+    assert_eq!(o.result, json!(["function", "pulseroom", v, spec, false, spec, "ISNOTINSTALLED", spec]));
     // Messages to other applications are unsupported, with a clear error.
     let e = run_code(&mut s, "var bt = new BridgeTalk(); bt.target = 'photoshop'; bt.body = '1'; bt.send();", "bt.jsx").error.expect("unsupported");
     assert!(e.message.contains("not supported"), "{e:?}");

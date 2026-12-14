@@ -1,4 +1,4 @@
-//! The launch channel: stable EffectCraft, or the isolated Nightly flavor the ArtCraft Launcher
+//! The launch channel: stable Pulseroom, or the isolated Nightly flavor the ArtCraft Launcher
 //! starts from its own profile. Selected once at startup, before any window or saved state.
 
 use std::path::{Path, PathBuf};
@@ -48,8 +48,8 @@ pub fn app_id() -> &'static str {
 /// The product name this launch shows: the window title, About and the version line.
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "EffectCraft",
-        LaunchIdentity::NightlyV1 => "EffectCraft Nightly",
+        LaunchIdentity::Stable => "Pulseroom",
+        LaunchIdentity::NightlyV1 => "Pulseroom Nightly",
     }
 }
 

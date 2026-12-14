@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `effectcraft.exe`.
+//! Windows only: embed the app icon and version info (VERSIONINFO) into `pulseroom.exe`.
 //!
 //! On every other target this does nothing beyond recording the built channel/version the app
 //! reports. A missing resource compiler is a warning, so a cross-compile from macOS or Linux still
@@ -67,11 +67,11 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "EffectCraft Nightly" } else { "EffectCraft" })
-        .set("FileDescription", if nightly { "EffectCraft Nightly motion graphics" } else { "EffectCraft motion graphics and visual effects" })
-        .set("LegalCopyright", "Copyright (c) 2026 The EffectCraft contributors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "effectcraft.exe")
-        .set("InternalName", "effectcraft");
+        .set("ProductName", if nightly { "Pulseroom Nightly" } else { "Pulseroom" })
+        .set("FileDescription", if nightly { "Pulseroom Nightly motion graphics" } else { "Pulseroom motion graphics and visual effects" })
+        .set("LegalCopyright", "Copyright (c) 2026 The Pulseroom contributors. MIT OR Apache-2.0.")
+        .set("OriginalFilename", "pulseroom.exe")
+        .set("InternalName", "pulseroom");
     if nightly {
         // The Launcher checks the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
@@ -80,6 +80,6 @@ fn main() {
         if std::env::var_os("EFFECTCRAFT_REQUIRE_WINRES").is_some() {
             panic!("embedding Windows resources failed: {e}");
         }
-        println!("cargo:warning=effectcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=pulseroom.exe built without icon/version resources: {e}");
     }
 }

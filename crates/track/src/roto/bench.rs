@@ -2,7 +2,7 @@
 //! leaving and re-entering the frame) and the metrics that compare trackers on them.
 //!
 //! Needs no weights: the classical engine always runs, and a trained [`MaskModel`] (MobileSAM,
-//! later SAM 2) is added when the caller has one. `effectcraft-cli bench --roto` prints the table.
+//! later SAM 2) is added when the caller has one. `pulseroom-cli bench --roto` prints the table.
 
 use effectcraft_raster::Image;
 use std::sync::Arc;
