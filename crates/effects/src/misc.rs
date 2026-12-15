@@ -151,15 +151,25 @@ fn unsharp_core(img: &Image, amount: f32, sigma: f64, threshold: f32) -> Image {
     out
 }
 
+/// The blur sigma of Sharpen and Unsharp Mask for `radius` (composition pixels) at render `scale`.
+/// [`gaussian_blur`] is made of whole-pixel boxes, so a sigma under about 0.58 blurs nothing: at the
+/// Half and Quarter preview resolutions a small radius would make the effect vanish from the
+/// viewer while the final render still has it. A reduced preview keeps the least blur that
+/// shows; at full resolution the sigma is the radius.
+pub fn sharpen_sigma(radius: f64, scale: f64) -> f64 {
+    let sigma = radius * scale;
+    if scale < 1.0 { sigma.max(radius.min(0.6)) } else { sigma }
+}
+
 fn sharpen(ctx: &EffectCtx, mut b: Buf) -> Buf {
     let a = ctx.params.f("amount") as f32 / 50.0;
-    b.img = unsharp_core(&b.img, a, 1.0 * b.scale, 0.0);
+    b.img = unsharp_core(&b.img, a, sharpen_sigma(1.0, b.scale), 0.0);
     b
 }
 
 fn unsharp(ctx: &EffectCtx, mut b: Buf) -> Buf {
     let a = ctx.params.f("amount") as f32 / 100.0;
-    b.img = unsharp_core(&b.img, a, (ctx.params.f("radius") * b.scale).max(0.1), ctx.params.f("threshold") as f32);
+    b.img = unsharp_core(&b.img, a, sharpen_sigma(ctx.params.f("radius"), b.scale).max(0.1), ctx.params.f("threshold") as f32);
     b
 }
 
@@ -1181,6 +1191,22 @@ mod tests {
 
     /// #3466: Sharpen Amount takes After Effects' valid range, 0..4000, and keeps its 0..100
     /// slider. `prop.set` and the value editors clamp to the hard range.
+    /// Sharpen shows in Half and Quarter previews, and full resolution is unchanged.
+    #[test]
+    fn sharpen_keeps_a_visible_blur_in_reduced_previews() {
+        let moved = |sigma: f64| {
+            let img = edge();
+            let out = unsharp_core(&img, 2.0, sigma, 0.0);
+            out.data.iter().zip(&img.data).any(|(o, i)| (o[0] - i[0]).abs() > 0.01)
+        };
+        for scale in [1.0, 0.5, 1.0 / 3.0, 0.25] {
+            assert!(moved(sharpen_sigma(1.0, scale)), "nothing sharpened at scale {scale}");
+        }
+        assert_eq!(sharpen_sigma(1.0, 1.0), 1.0);
+        assert_eq!(sharpen_sigma(0.3, 1.0), 0.3);
+        assert_eq!(sharpen_sigma(10.0, 0.5), 5.0, "a radius the preview can show only scales");
+    }
+
     #[test]
     fn sharpen_amount_takes_the_after_effects_range() {
         let spec = crate::find("ec.blur.sharpen").unwrap();

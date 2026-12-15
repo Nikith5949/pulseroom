@@ -12,7 +12,7 @@
 //! Temporal Filtering and the Noise Samples / Blending Matte views render on the CPU.
 
 use effectcraft_color::BlendMode;
-use effectcraft_effects::{Buf, EffectCtx};
+use effectcraft_effects::{Buf, EffectCtx, sharpen_sigma};
 use effectcraft_keyframe::Value;
 
 use crate::context::{Enc, GpuImage, Params};
@@ -114,11 +114,11 @@ pub(crate) fn apply(e: &mut Enc, id: &str, ctx: &EffectCtx, b: GBuf) -> Option<G
         "ec.blur.smart" => smart_blur(e, ctx, b),
         "ec.blur.bilateral" => bilateral(e, ctx, b),
         "ec.blur.sharpen" => {
-            let s = b.scale;
+            let s = sharpen_sigma(1.0, b.scale);
             unsharp(e, b, ctx.params.f("amount") as f32 / 50.0, s, 0.0)
         }
         "ec.blur.unsharp" => {
-            let s = (ctx.params.f("radius") * b.scale).max(0.1);
+            let s = sharpen_sigma(ctx.params.f("radius"), b.scale).max(0.1);
             unsharp(e, b, ctx.params.f("amount") as f32 / 100.0, s, ctx.params.f("threshold") as f32)
         }
         "ec.blur.compound" => compound_blur(e, ctx, b),

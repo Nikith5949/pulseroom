@@ -34,3 +34,10 @@ and the `EFFECTCRAFT_*` environment variables.
 - The updater (`UPDATE_APP` in `crates/ui-egui/src/lib.rs`) checks only `Nikith5949/pulseroom`
   releases, as "Pulseroom" by Jarvis (`ai.jarvis.pulseroom`), so it can never replace the app with
   upstream EffectCraft.
+
+## Fixes
+
+- Sharpen and Unsharp Mask show in reduced previews (`sharpen_sigma` in `crates/effects/src/misc.rs`,
+  CPU and GPU): at Half or Quarter resolution their small radius rounded to no blur at all, so the
+  effect looked dead in the viewer but was in the final render. Full resolution is unchanged.
+- Brush, Clone Stamp and Eraser say in the Composition panel that they paint in the Layer panel.
