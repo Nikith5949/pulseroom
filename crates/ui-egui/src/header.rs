@@ -880,16 +880,21 @@ fn run_workspace_command(app: &mut EffectcraftApp, ui: &egui::Ui, id: &str) {
 /// Pulseroom's app icon (`assets/app-icon/`), the brand mark of the Tools bar and the About dialog.
 static ARTCRAFT_MARK: &[u8] = include_bytes!("../../../assets/app-icon/mark-128.png");
 
-/// Pulseroom's mark in `r` (decoded once into a mipmapped texture, so it stays crisp from the
-/// 24 px Tools bar to the About dialog). Nothing is drawn if it can't be decoded.
+/// Pulseroom's mark in `r`, scaled once to the exact pixels it is drawn at, so it is as sharp in the
+/// 24 px Tools bar as in the About dialog. Nothing is drawn if it can't be decoded.
 pub fn paint_logo(p: &egui::Painter, r: Rect) {
     let ctx = p.ctx();
-    let id = egui::Id::unique("pulseroom-mark");
+    let ppp = ctx.pixels_per_point();
+    let px = (r.width().min(r.height()) * ppp).round().clamp(1.0, 512.0);
+    let min = (r.center().to_vec2() * ppp - vec2(px, px) / 2.0).round() / ppp;
+    let r = Rect::from_min_size(min.to_pos2(), vec2(px, px) / ppp);
+    let px = px as u32;
+    let id = egui::Id::unique("pulseroom-mark").with(px);
     let tex = ctx.data(|d| d.get_temp::<Option<egui::TextureHandle>>(id)).unwrap_or_else(|| {
         let tex = image::load_from_memory_with_format(ARTCRAFT_MARK, image::ImageFormat::Png).ok().map(|img| {
-            let img = img.to_rgba8();
+            let img = image::imageops::resize(&img.to_rgba8(), px, px, image::imageops::FilterType::Lanczos3);
             let ci = egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw());
-            ctx.load_texture("pulseroom-mark", ci, egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
+            ctx.load_texture("pulseroom-mark", ci, egui::TextureOptions::LINEAR)
         });
         ctx.data_mut(|d| d.insert_temp(id, tex.clone()));
         tex

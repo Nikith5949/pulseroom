@@ -145,13 +145,47 @@ impl Pen16<'_> {
         let o = self.rect.center() - vec2(8.0 * s, 8.0 * s);
         pos2(o.x + x * s, o.y + y * s)
     }
+    /// The stroke of a level or upright line: a whole number of pixels, so it has no soft edge.
+    fn crisp_width(&self) -> f32 {
+        let ppp = self.painter.ctx().pixels_per_point();
+        (self.width * self.s() * ppp).round().max(1.0) / ppp
+    }
+    /// Where the middle of a level or upright line goes so its stroke fills whole pixels.
+    fn crisp_at(&self, v: f32) -> f32 {
+        let ppp = self.painter.ctx().pixels_per_point();
+        let odd = (self.crisp_width() * ppp).round() as i32 % 2 == 1;
+        (if odd { (v * ppp).floor() + 0.5 } else { (v * ppp).round() }) / ppp
+    }
+    /// `pts` on screen with every level and upright segment moved onto whole pixels, and the stroke to draw them with.
+    fn path(&self, pts: &[(f32, f32)], closed: bool) -> (Vec<Pos2>, PathStroke) {
+        let mut v: Vec<Pos2> = pts.iter().map(|(x, y)| self.p(*x, *y)).collect();
+        let mut straight = true;
+        for i in 0..if closed { pts.len() } else { pts.len().saturating_sub(1) } {
+            let j = (i + 1) % pts.len();
+            if pts[i].0 == pts[j].0 {
+                v[i].x = self.crisp_at(self.p(pts[i].0, 0.0).x);
+                v[j].x = v[i].x;
+            } else if pts[i].1 == pts[j].1 {
+                v[i].y = self.crisp_at(self.p(0.0, pts[i].1).y);
+                v[j].y = v[i].y;
+            } else {
+                straight = false;
+            }
+        }
+        (v, PathStroke::new(if straight { self.crisp_width() } else { self.width * self.s() }, self.color))
+    }
+    /// The box of a stroked rectangle, its four sides on whole pixels.
+    fn crisp_rect(&self, x0: f32, y0: f32, x1: f32, y1: f32) -> Rect {
+        let (a, b) = (self.p(x0, y0), self.p(x1, y1));
+        Rect::from_min_max(pos2(self.crisp_at(a.x), self.crisp_at(a.y)), pos2(self.crisp_at(b.x), self.crisp_at(b.y)))
+    }
     fn line(&self, pts: &[(f32, f32)]) {
-        let v: Vec<Pos2> = pts.iter().map(|(x, y)| self.p(*x, *y)).collect();
-        self.painter.add(PathShape::line(v, PathStroke::new(self.width * self.s(), self.color)));
+        let (v, stroke) = self.path(pts, false);
+        self.painter.add(PathShape::line(v, stroke));
     }
     fn closed(&self, pts: &[(f32, f32)]) {
-        let v: Vec<Pos2> = pts.iter().map(|(x, y)| self.p(*x, *y)).collect();
-        self.painter.add(PathShape::closed_line(v, PathStroke::new(self.width * self.s(), self.color)));
+        let (v, stroke) = self.path(pts, true);
+        self.painter.add(PathShape::closed_line(v, stroke));
     }
     /// Fill a **convex** outline: the tessellator fans a concave one into slivers across its
     /// notches, so a concave glyph is drawn as overlapping convex pieces (see [`SELECTION_ARROW`]).
@@ -174,12 +208,12 @@ impl Pen16<'_> {
         self.painter.circle_filled(self.p(x, y), r * self.s(), color.gamma_multiply(self.color.a() as f32 / 255.0));
     }
     fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32) {
-        let r = Rect::from_min_max(self.p(x0, y0), self.p(x1, y1));
-        self.painter.rect_stroke(r, 1.0 * self.s(), Stroke::new(self.width * self.s(), self.color), egui::StrokeKind::Middle);
+        let r = self.crisp_rect(x0, y0, x1, y1);
+        self.painter.rect_stroke(r, 1.0 * self.s(), Stroke::new(self.crisp_width(), self.color), egui::StrokeKind::Middle);
     }
     fn rrect(&self, x0: f32, y0: f32, x1: f32, y1: f32, rad: f32) {
-        let r = Rect::from_min_max(self.p(x0, y0), self.p(x1, y1));
-        self.painter.rect_stroke(r, rad * self.s(), Stroke::new(self.width * self.s(), self.color), egui::StrokeKind::Middle);
+        let r = self.crisp_rect(x0, y0, x1, y1);
+        self.painter.rect_stroke(r, rad * self.s(), Stroke::new(self.crisp_width(), self.color), egui::StrokeKind::Middle);
     }
     fn rect_fill(&self, x0: f32, y0: f32, x1: f32, y1: f32) {
         let r = Rect::from_min_max(self.p(x0, y0), self.p(x1, y1));
@@ -241,8 +275,19 @@ const SPARKLE: Pieces = &[&[(8.0, 1.5), (9.784, 8.0), (8.0, 14.5), (6.216, 8.0)]
 #[cfg(test)]
 const CONCAVE: [Pieces; 3] = [SELECTION_ARROW, SPEAKER, SPARKLE];
 
-/// Paint `icon` centred in `rect`.
+/// The square an icon for `rect` is drawn in: on whole pixels, and where its side is close to the 16-unit design grid
+/// (or a multiple), exactly that, so the drawing's own half-unit lines land on pixels.
+fn on_pixels(rect: Rect, ppp: f32) -> Rect {
+    let side = rect.width().min(rect.height()) * ppp;
+    let grid = 16.0 * (side / 16.0).round().max(1.0);
+    let side = if (side / grid - 1.0).abs() <= 0.13 { grid } else { side.round().max(1.0) };
+    let min = (rect.center().to_vec2() * ppp - vec2(side, side) / 2.0).round() / ppp;
+    Rect::from_min_size(min.to_pos2(), vec2(side, side) / ppp)
+}
+
+/// Paint `icon` centred in `rect`, on whole pixels.
 pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
+    let rect = on_pixels(rect, painter.ctx().pixels_per_point());
     let pen = Pen16 { painter, rect, color, width: 1.25 };
     use Icon::*;
     match icon {

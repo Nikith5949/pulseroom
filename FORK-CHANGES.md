@@ -41,3 +41,9 @@ and the `EFFECTCRAFT_*` environment variables.
   CPU and GPU): at Half or Quarter resolution their small radius rounded to no blur at all, so the
   effect looked dead in the viewer but was in the final render. Full resolution is unchanged.
 - Brush, Clone Stamp and Eraser say in the Composition panel that they paint in the Layer panel.
+
+## Sharper text and icons
+
+- Letters are hinted to whole pixels and start on whole pixels, so small text is not soft at 100% scaling (`crisp` in `crates/ui-egui/src/theme.rs`).
+- Icons snap to the pixel grid (`crates/ui-egui/src/icons.rs`), and the mark is scaled once to its exact size.
+- Dim labels and icons are brighter in the dark theme.

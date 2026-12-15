@@ -143,16 +143,16 @@ impl Tokens {
             app_bg: Color32::from_rgb(0x07, 0x08, 0x0b),
             header_bg: Color32::from_rgb(0x0e, 0x0f, 0x13),
             panel_bg: Color32::from_rgb(0x12, 0x13, 0x18),
-            tab_text: Color32::from_rgb(0x8d, 0x94, 0xa1),
+            tab_text: Color32::from_rgb(0xa8, 0xae, 0xbb),
             tab_text_active: Color32::from_rgb(0xe7, 0xe9, 0xee),
             focus: Color32::from_rgb(0x9f, 0xc0, 0xea),
             accent: Color32::from_rgb(0x4f, 0x78, 0xc0),
             accent_hover: Color32::from_rgb(0x6b, 0x8f, 0xd0),
-            text: Color32::from_rgb(0xd6, 0xd9, 0xe0),
-            text_dim: Color32::from_rgb(0xa2, 0xa8, 0xb4),
-            text_faint: Color32::from_rgb(0x8d, 0x94, 0xa1),
-            icon: Color32::from_rgb(0xb4, 0xb9, 0xc3),
-            icon_active: Color32::from_rgb(0xf0, 0xf2, 0xf6),
+            text: Color32::from_rgb(0xe7, 0xe9, 0xee),
+            text_dim: Color32::from_rgb(0xbc, 0xc2, 0xcd),
+            text_faint: Color32::from_rgb(0xa0, 0xa7, 0xb4),
+            icon: Color32::from_rgb(0xd3, 0xd7, 0xdf),
+            icon_active: Color32::from_rgb(0xff, 0xff, 0xff),
             hover: Color32::from_rgb(0x1c, 0x1e, 0x25),
             pressed: Color32::from_rgb(0x25, 0x28, 0x32),
             field_bg: Color32::from_rgb(0x0b, 0x0c, 0x10),
@@ -165,7 +165,7 @@ impl Tokens {
             tl_bg: Color32::from_rgb(0x0b, 0x0c, 0x10),
             tl_ruler_bg: Color32::from_rgb(0x12, 0x13, 0x18),
             tl_ruler_tick: Color32::from_rgb(0x5a, 0x5f, 0x6b),
-            tl_ruler_text: Color32::from_rgb(0x8d, 0x94, 0xa1),
+            tl_ruler_text: Color32::from_rgb(0xa8, 0xae, 0xbb),
             cti: Color32::from_rgb(0x9f, 0xc0, 0xea),
             work_area: Color32::from_rgb(0x3a, 0x3e, 0x4a),
             cache_green: Color32::from_rgb(0x3c, 0xa6, 0x4c),
@@ -336,6 +336,22 @@ static JETBRAINS_MONO: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMo
 /// fonts, and named families (`medium`, `semibold`) never received egui's default fallbacks.
 static NOTO_SYMBOLS2: &[u8] = include_bytes!("../../../assets/fonts/NotoSansSymbols2-Regular.ttf");
 
+/// `data` hinted for a sharp screen at 100% scaling: the stems of its letters are fitted to whole pixels. egui's default
+/// keeps them where the outline has them, so at 1x a stem spreads over two grey columns. Spacing comes from the font's
+/// own advances either way, so the layout does not change.
+fn crisp(mut data: egui::FontData) -> egui::FontData {
+    data.tweak.hinting_target = crisp_hinting();
+    data
+}
+
+fn crisp_hinting() -> egui::epaint::text::HintingTarget {
+    egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
+        light: false,
+        symmetric_rendering: false,
+        preserve_linear_metrics: false,
+    })
+}
+
 /// Install fonts (Inter, Inter Medium/SemiBold, JetBrains Mono) and egui visuals. `language` is the
 /// resolved interface language from `crate::i18n::language` (`en`, `ja`, `zh-hans` or `zh-hant`),
 /// not the stored `general.language` preference: `system` is already resolved there, so a Chinese
@@ -346,11 +362,11 @@ static NOTO_SYMBOLS2: &[u8] = include_bytes!("../../../assets/fonts/NotoSansSymb
 pub fn install(ctx: &egui::Context, t: &Tokens, language: &str) {
     let mut fonts = FontDefinitions::default();
     let proportional_fallbacks = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
-    fonts.font_data.insert("inter".into(), Arc::new(FontData::from_static(INTER_REGULAR)));
-    fonts.font_data.insert("inter-medium".into(), Arc::new(FontData::from_static(INTER_MEDIUM)));
-    fonts.font_data.insert("inter-semibold".into(), Arc::new(FontData::from_static(INTER_SEMIBOLD)));
-    fonts.font_data.insert("jbmono".into(), Arc::new(FontData::from_static(JETBRAINS_MONO)));
-    fonts.font_data.insert("noto-symbols2".into(), Arc::new(FontData::from_static(NOTO_SYMBOLS2)));
+    fonts.font_data.insert("inter".into(), Arc::new(crisp(FontData::from_static(INTER_REGULAR))));
+    fonts.font_data.insert("inter-medium".into(), Arc::new(crisp(FontData::from_static(INTER_MEDIUM))));
+    fonts.font_data.insert("inter-semibold".into(), Arc::new(crisp(FontData::from_static(INTER_SEMIBOLD))));
+    fonts.font_data.insert("jbmono".into(), Arc::new(crisp(FontData::from_static(JETBRAINS_MONO))));
+    fonts.font_data.insert("noto-symbols2".into(), Arc::new(crisp(FontData::from_static(NOTO_SYMBOLS2))));
     fonts.families.entry(FontFamily::Proportional).or_default().insert(0, "inter".into());
     fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "jbmono".into());
     // Named weights need the same symbol fallback chain as ordinary labels.
@@ -589,6 +605,8 @@ pub fn theme_preference(appearance_mode: &str, light: bool) -> egui::ThemePrefer
 pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
     let light = t.kind.is_light();
     let mut v = if light { Visuals::light() } else { Visuals::dark() };
+    // Letters start on whole pixels: at fractions of a pixel (egui's default) small text looks soft.
+    v.text_options.subpixel_binning = false;
     v.panel_fill = t.panel_bg;
     v.window_fill = t.panel_bg;
     v.extreme_bg_color = t.field_bg;
